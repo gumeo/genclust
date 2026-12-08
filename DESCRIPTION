@@ -1,0 +1,13 @@
+Package: genclust
+Type: Package
+Title: Clustering of Genetic Variants Based on Phenotype Associations
+Version: 0.4.0
+Author: Who wrote it
+Maintainer: The package maintainer <yourself@somewhere.net>
+Description: Clusters genetic variants into directions of effect across
+    phenotypes, using a Gaussian mixture model on association betas and their
+    standard errors.
+License: What license is it under?
+Encoding: UTF-8
+LazyData: true
+RoxygenNote: 7.1.1
