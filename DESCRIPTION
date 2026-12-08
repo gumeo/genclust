@@ -2,12 +2,18 @@ Package: genclust
 Type: Package
 Title: Clustering of Genetic Variants Based on Phenotype Associations
 Version: 0.4.0
-Author: Who wrote it
-Maintainer: The package maintainer <yourself@somewhere.net>
+Authors@R: c(
+    person("Gudmundur", "Einarsson", , "gudmundur.einarsson.phd@gmail.com", role = c("aut", "cre", "ctb")),
+    person("Audunn S.", "Snaebjarnarson", , "audunn.snaebjarnarson@decode.is", role = c("aut", "ctb")),
+    person("Daniel F.", "Gudbjartsson", , "daniel.gudbjartsson@decode.is", role = c("aut", "ctb")),
+    person("deCODE Genetics/AMGEN", role = c("cph", "fnd"))
+    )
 Description: Clusters genetic variants into directions of effect across
     phenotypes, using a Gaussian mixture model on association betas and their
     standard errors.
 License: MIT + file LICENSE
+URL: https://github.com/gumeo/genclust
+BugReports: https://github.com/gumeo/genclust/issues
 Imports:
     ggplot2,
     patchwork,
