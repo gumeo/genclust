@@ -25,10 +25,6 @@ Install the development version from GitHub with `remotes` (or `devtools`):
 remotes::install_github("gumeo/genclust")
 ```
 
-Since the repository is private, you need a GitHub personal access token with
-access to it, e.g. set as the `GITHUB_PAT` environment variable or passed via
-the `auth_token` argument.
-
 Alternatively, clone the repository and install from the local source:
 
 ``` r
