@@ -36,7 +36,17 @@ determined by \eqn{\mu_k}.}
   \item{\code{final_eps}}{Maximum absolute column sum difference for the last two estimated mu matrices. Can use this to
   determine if algorithm converged or not.}
   \item{\code{converged}}{\code{TRUE} if \code{final_eps} is below \code{eps_mu}.}
-  \item{\code{BIC}}{Computed Bayesian Information Criterion.}
+  \item{\code{BIC}}{Bayesian Information Criterion, \eqn{-2 \ell + m \log n}, where \eqn{\ell} is
+  \code{loglik}, \eqn{m} is \code{num_param} and \eqn{n} is the number of variants.}
+  \item{\code{legacyBIC}}{The BIC as computed by genclust 0.4.0 and earlier, kept so results can be
+  compared with earlier analyses. It is \eqn{-2 Q + K p \log n}, where
+  \eqn{Q = \sum_i \sum_k \gamma_{ik} \log(\alpha_k \phi(x_i; s_{ik}\mu_k, D_i))} is the expected
+  complete-data log-likelihood, using the \eqn{\gamma_{ik}} from the last E-step and the final
+  \eqn{\alpha_k}, \eqn{\mu_k} and \eqn{s_{ik}}, and \eqn{K p} counts every entry of \code{mu_mat} as a
+  parameter. At convergence, \eqn{Q} equals the marginal log-likelihood minus the entropy of the cluster assignments,
+  so it penalises uncertain assignments, and \eqn{K p} overcounts the free parameters. Prefer
+  \code{BIC} for new analyses. With \code{num_restarts > 1}, the restart is now chosen by the marginal
+  log-likelihood, so the returned fit, and hence \code{legacyBIC}, can differ from what 0.4.0 returned.}
 }
 }
 \description{
