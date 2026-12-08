@@ -5,3 +5,11 @@
 tmp
 .DS_Store
 *.tar.gz
+
+# LaTeX build artefacts (the PDF is kept in inst/doc)
+theory/*.aux
+theory/*.log
+theory/*.out
+theory/*.fls
+theory/*.fdb_latexmk
+theory/*.pdf
