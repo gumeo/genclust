@@ -73,7 +73,7 @@ cluster_summary_plots <- function(beta_df, cluster_results) {
 
   beta_plot <- cbind(beta_plot, s_df)
   colnames_use <- colnames(beta_plot)[-((ncol(beta_plot)-2):ncol(beta_plot))]
-  df.l <- tidyr::pivot_longer(beta_plot, all_of(colnames_use), names_to = "key", values_to = "value")
+  df.l <- tidyr::pivot_longer(beta_plot, tidyselect::all_of(colnames_use), names_to = "key", values_to = "value")
 
   hm_plot <- ggplot2::ggplot(df.l, ggplot2::aes(x = factor(order_in_cluster), y = factor(key, levels = colnames(beta_df)))) +
     ggplot2::geom_tile(ggplot2::aes(fill = value)) +

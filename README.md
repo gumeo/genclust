@@ -87,11 +87,11 @@ print(str(my_results))
 #>   ..- attr(*, "dimnames")=List of 2
 #>   .. ..$ : chr [1:100] "1" "2" "3" "4" ...
 #>   .. ..$ : NULL
-#>  $ loglik   : num 29
-#>  $ num_param: num 4
+#>  $ loglik   : num 51.2
+#>  $ num_param: num 3
 #>  $ final_eps: num 7.75e-13
 #>  $ converged: logi TRUE
-#>  $ BIC      : num -39.7
+#>  $ BIC      : num -88.7
 #> NULL
 
 ################################################

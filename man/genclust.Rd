@@ -28,8 +28,11 @@ A list with the values:
   \item{\code{alpha_mat}}{A vector of length \eqn{K} with positive values that sum to 1.
   These values are the estimated proportions for the categorical distribution of the latent variables.}
   \item{\code{s_mat}}{A \eqn{n x K} matrix of the estimated scaling parameters.}
-  \item{\code{loglik}}{The log-likelihood value of the final parameters.}
-  \item{\code{num_param}}{The total number of estimated parameters, not including the nuisance s scaling parameters.}
+  \item{\code{loglik}}{The marginal log-likelihood,
+\eqn{\sum_i \log \sum_k \alpha_k \phi(x_i; s_{ik}\mu_k, D_i)}, of the final parameters.}
+  \item{\code{num_param}}{The number of free parameters: \eqn{p - 1} for each estimated unit vector
+\eqn{\mu_k} plus \eqn{K - 1} mixing weights. The s scaling parameters are not counted, since they are
+determined by \eqn{\mu_k}.}
   \item{\code{final_eps}}{Maximum absolute column sum difference for the last two estimated mu matrices. Can use this to
   determine if algorithm converged or not.}
   \item{\code{converged}}{\code{TRUE} if \code{final_eps} is below \code{eps_mu}.}
@@ -60,7 +63,7 @@ The control list contains the following named entries
   maximum absolute column sum, so we stop if the maximum change over the clusters is below this threshold.
   Default is \code{1e-12}, if NULL then the algorithm completes exactly \code{num_iter} iterations.}
   \item{\code{num_restarts}}{Number of restarts, the method can end up in a local minima,
-  we return the model with lowest negative loglik. Default 10.}
+  we return the model with the highest log-likelihood. Default 10.}
   \item{\code{randomize_non_fixed}}{If an initial_mu is supplied, we still randomize the mu directions
   that are not marked as fixed, set this to \code{FALSE} and \code{num_restarts} to 1 when comparing a
   run with a fixed start. Default TRUE.}
