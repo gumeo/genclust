@@ -12,6 +12,10 @@ bic_analysis(beta_df, se_df, max_n_clust, verbose = FALSE, control = list())
 \item{se_df}{An \eqn{N x p} matrix of standard errors of the betas.}
 
 \item{max_n_clust}{A positive integer for the maximum number of clusters to run.}
+
+\item{verbose}{Logical, if \code{TRUE} print progress for each number of clusters.}
+
+\item{control}{A list with further control variables passed to \code{genclust}, see \code{\link{genclust}}.}
 }
 \value{
 An object with the results from the run and a \code{ggplot} object for visualizing the BIC curve.

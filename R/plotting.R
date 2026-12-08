@@ -143,7 +143,8 @@ plot_classes <- function(mu_mat, var_names = NULL, ncol = 1) {
 #' @param beta_df An \eqn{N x p} matrix of betas. Rows represent a variants and columns phenotypes.
 #' @param se_df An \eqn{N x p} matrix of standard errors of the betas.
 #' @param max_n_clust A positive integer for the maximum number of clusters to run.
-#' @param control A list with further control variables for \code{genclust}}.
+#' @param verbose Logical, if \code{TRUE} print progress for each number of clusters.
+#' @param control A list with further control variables passed to \code{genclust}, see \code{\link{genclust}}.
 #'
 #' @returns
 #' An object with the results from the run and a \code{ggplot} object for visualizing the BIC curve.
