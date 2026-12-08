@@ -79,7 +79,7 @@ print(my_results$mu_mat)
 #> [1,] -0.005416384 0.6783642
 #> [2,]  0.999985331 0.7347258
 print(str(my_results))
-#> List of 9
+#> List of 10
 #>  $ mu_mat   : num [1:2, 1:2] -0.00542 0.99999 0.67836 0.73473
 #>  $ gamma_mat: num [1:100, 1:2] 0.985 1 0.997 0.998 0.363 ...
 #>  $ alpha_mat: num [1:2] 0.519 0.481
@@ -92,6 +92,7 @@ print(str(my_results))
 #>  $ final_eps: num 7.75e-13
 #>  $ converged: logi TRUE
 #>  $ BIC      : num -88.7
+#>  $ legacyBIC: num -39.7
 #> NULL
 
 ################################################
