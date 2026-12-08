@@ -10,6 +10,7 @@ Description: Clusters genetic variants into directions of effect across
 License: What license is it under?
 Imports:
     ggplot2,
+    patchwork,
     stats,
     tidyr,
     tidyselect
