@@ -30,7 +30,7 @@ example_dataset <- function(seed_param = 42) {
   # Helper function
   get_cluster <- function(n_var, mu_clust, index) {
     no_small_sample <- function(n_var) {
-      s <- rnorm(n_var)
+      s <- stats::rnorm(n_var)
       small_threshold <- 0.2
       if (any(abs(s) < small_threshold)) {
         inds_small <- which(abs(s) < small_threshold)
@@ -41,8 +41,8 @@ example_dataset <- function(seed_param = 42) {
     s <- no_small_sample(n_var)
     # Create the standard error based on abs(s)
     # This is a bit arbitrary, but larger effects allow larger errors...
-    se1 <- abs(abs(s) / 4 + rnorm(n_var, sd = abs(s) / 20))
-    se2 <- abs(abs(s) / 4 + rnorm(n_var, sd = abs(s) / 20))
+    se1 <- abs(abs(s) / 4 + stats::rnorm(n_var, sd = abs(s) / 20))
+    se2 <- abs(abs(s) / 4 + stats::rnorm(n_var, sd = abs(s) / 20))
     cluster <- data.frame(beta1 = rep(0, n_var),
                           beta2 = rep(0, n_var),
                           se1 = rep(0, n_var),
@@ -50,8 +50,8 @@ example_dataset <- function(seed_param = 42) {
                           cluster_index = index)
     for (i in seq_len(n_var)) {
       mean_val <- s[i] * mu_clust
-      cluster$beta1[i] <- rnorm(1, mean = mean_val[1], sd = se1[i])
-      cluster$beta2[i] <- rnorm(1, mean = mean_val[2], sd = se2[i])
+      cluster$beta1[i] <- stats::rnorm(1, mean = mean_val[1], sd = se1[i])
+      cluster$beta2[i] <- stats::rnorm(1, mean = mean_val[2], sd = se2[i])
       cluster$se1[i] <- se1[i]
       cluster$se2[i] <- se2[i]
     }

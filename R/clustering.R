@@ -28,7 +28,7 @@
 #'   maximum absolute column sum, so we stop if the maximum change over the clusters is below this threshold.
 #'   Default is \code{1e-12}, if NULL then the algorithm completes exactly \code{num_iter} iterations.}
 #'   \item{\code{num_restarts}}{Number of restarts, the method can end up in a local minima,
-#'   we return the model with lowest negative loglik. Default 10.}
+#'   we return the model with the highest log-likelihood. Default 10.}
 #'   \item{\code{randomize_non_fixed}}{If an initial_mu is supplied, we still randomize the mu directions
 #'   that are not marked as fixed, set this to \code{FALSE} and \code{num_restarts} to 1 when comparing a
 #'   run with a fixed start. Default TRUE.}
@@ -60,12 +60,25 @@
 #'   \item{\code{alpha_mat}}{A vector of length \eqn{K} with positive values that sum to 1.
 #'   These values are the estimated proportions for the categorical distribution of the latent variables.}
 #'   \item{\code{s_mat}}{A \eqn{n x K} matrix of the estimated scaling parameters.}
-#'   \item{\code{loglik}}{The log-likelihood value of the final parameters.}
-#'   \item{\code{num_param}}{The total number of estimated parameters, not including the nuisance s scaling parameters.}
+#'   \item{\code{loglik}}{The marginal log-likelihood,
+#'   \eqn{\sum_i \log \sum_k \alpha_k \phi(x_i; s_{ik}\mu_k, D_i)}, of the final parameters.}
+#'   \item{\code{num_param}}{The number of free parameters: \eqn{p - 1} for each estimated unit vector
+#'   \eqn{\mu_k} plus \eqn{K - 1} mixing weights. The s scaling parameters are not counted, since they are
+#'   determined by \eqn{\mu_k}.}
 #'   \item{\code{final_eps}}{Maximum absolute column sum difference for the last two estimated mu matrices. Can use this to
 #'   determine if algorithm converged or not.}
 #'   \item{\code{converged}}{\code{TRUE} if \code{final_eps} is below \code{eps_mu}.}
-#'   \item{\code{BIC}}{Computed Bayesian Information Criterion.}
+#'   \item{\code{BIC}}{Bayesian Information Criterion, \eqn{-2 \ell + m \log n}, where \eqn{\ell} is
+#'   \code{loglik}, \eqn{m} is \code{num_param} and \eqn{n} is the number of variants.}
+#'   \item{\code{legacyBIC}}{The BIC as computed by genclust 0.4.0 and earlier, kept so results can be
+#'   compared with earlier analyses. It is \eqn{-2 Q + K p \log n}, where
+#'   \eqn{Q = \sum_i \sum_k \gamma_{ik} \log(\alpha_k \phi(x_i; s_{ik}\mu_k, D_i))} is the expected
+#'   complete-data log-likelihood, using the \eqn{\gamma_{ik}} from the last E-step and the final
+#'   \eqn{\alpha_k}, \eqn{\mu_k} and \eqn{s_{ik}}, and \eqn{K p} counts every entry of \code{mu_mat} as a
+#'   parameter. At convergence, \eqn{Q} equals the marginal log-likelihood minus the entropy of the cluster assignments,
+#'   so it penalises uncertain assignments, and \eqn{K p} overcounts the free parameters. Prefer
+#'   \code{BIC} for new analyses. With \code{num_restarts > 1}, the restart is now chosen by the marginal
+#'   log-likelihood, so the returned fit, and hence \code{legacyBIC}, can differ from what 0.4.0 returned.}
 #' }
 #'
 #' @note The inputs beta_df and se_df should be matrices.
@@ -246,27 +259,29 @@ genclust <- function(beta_df, se_df, n_clust,
 
     # Recompute s to reflect the change in sign
     s_mat <- beta_df %*% mu_mat
-    # Compute log-likelihood to return, also number of parameters
-    # we use this for computation of BIC and AIC downstream
-    # (heuristic for comparing number of clusters).
-    expanded_alpha_mat <- matrix(rep(log(alpha_mat), each = n_variants), ncol = n_clust)
-
-    # Compute the log-dnorm values for each combination of i, j, and k
-    log_dnorm_vals <- array(NA, dim = c(n_variants, n_clust, n_variables))
+    # Compute the marginal log-likelihood, sum_i log sum_k alpha_k phi_ik,
+    # for the final parameters. It is used to choose between restarts and
+    # for the BIC (heuristic for comparing number of clusters).
+    log_joint <- matrix(0, nrow = n_variants, ncol = n_clust)
     for(j in seq_len(n_clust)) {
       this_mu <- matrix(rep(mu_mat[,j], each = nrow(se_df)),
                         nrow = nrow(se_df))*s_mat[, j]
-      log_dnorm_vals[, j, ] <- stats::dnorm(beta_df,
-                                            mean = this_mu,
-                                            sd = se_df,
-                                            log = TRUE)
+      log_joint[, j] <- rowSums(stats::dnorm(beta_df,
+                                             mean = this_mu,
+                                             sd = se_df,
+                                             log = TRUE)) +
+        log(alpha_mat[1, j])
     }
 
-    # Sum over the last dimension (n_variables)
-    sum_log_dnorm_vals <- apply(log_dnorm_vals, c(1, 2), sum)
+    # Log-sum-exp over clusters for numerical stability
+    max_val <- apply(log_joint, 1, max)
+    loglik <- sum(max_val + log(rowSums(exp(log_joint - max_val))))
 
-    # Compute the log-likelihood
-    loglik <- sum(gamma_mat * (expanded_alpha_mat + sum_log_dnorm_vals))
+    # Legacy BIC (genclust <= 0.4.0), kept for comparison with earlier
+    # analyses: expected complete-data log-likelihood, using gamma from the
+    # last E-step, and K * p parameters.
+    legacy_loglik <- sum(gamma_mat * log_joint)
+    legacy_bic <- -2 * legacy_loglik + n_clust * ncol(beta_df) * log(n_variants)
 
     # Order the clusters according to magnitude of 1st coordinate.
     # This is an arbitrary choice, but should ensure consistent
@@ -288,16 +303,19 @@ genclust <- function(beta_df, se_df, n_clust,
       }
     }
 
-    # Number of parameters is total numbers in mu
-    # We do not count s, as s is a nuisance parameter
-    num_param <- n_clust * ncol(beta_df)
+    # Free parameters: each estimated unit vector mu_k has p - 1 degrees
+    # of freedom, and the K mixing weights sum to one (K - 1). Fixed mus
+    # are not estimated. We do not count s, as it is determined by mu.
+    n_estimated_mu <- if (use_fixing) sum(!con$fixed_mu) else n_clust
+    num_param <- n_estimated_mu * (ncol(beta_df) - 1) + (n_clust - 1)
     out_object <- list(mu_mat = mu_mat, gamma_mat = gamma_mat,
                        alpha_mat = alpha_mat, s_mat = s_mat,
                        loglik = loglik,
                        num_param = num_param,
                        final_eps = norm_this_iter,
                        converged = has_converged,
-                       BIC = -2*loglik + num_param * log(nrow(beta_df))
+                       BIC = -2*loglik + num_param * log(nrow(beta_df)),
+                       legacyBIC = legacy_bic
     )
     results_list[[outer_iter]] <- out_object
   }

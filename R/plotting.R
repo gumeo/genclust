@@ -73,7 +73,7 @@ cluster_summary_plots <- function(beta_df, cluster_results) {
 
   beta_plot <- cbind(beta_plot, s_df)
   colnames_use <- colnames(beta_plot)[-((ncol(beta_plot)-2):ncol(beta_plot))]
-  df.l <- tidyr::pivot_longer(beta_plot, all_of(colnames_use), names_to = "key", values_to = "value")
+  df.l <- tidyr::pivot_longer(beta_plot, tidyselect::all_of(colnames_use), names_to = "key", values_to = "value")
 
   hm_plot <- ggplot2::ggplot(df.l, ggplot2::aes(x = factor(order_in_cluster), y = factor(key, levels = colnames(beta_df)))) +
     ggplot2::geom_tile(ggplot2::aes(fill = value)) +
@@ -143,7 +143,8 @@ plot_classes <- function(mu_mat, var_names = NULL, ncol = 1) {
 #' @param beta_df An \eqn{N x p} matrix of betas. Rows represent a variants and columns phenotypes.
 #' @param se_df An \eqn{N x p} matrix of standard errors of the betas.
 #' @param max_n_clust A positive integer for the maximum number of clusters to run.
-#' @param control A list with further control variables for \code{genclust}}.
+#' @param verbose Logical, if \code{TRUE} print progress for each number of clusters.
+#' @param control A list with further control variables passed to \code{genclust}, see \code{\link{genclust}}.
 #'
 #' @returns
 #' An object with the results from the run and a \code{ggplot} object for visualizing the BIC curve.
