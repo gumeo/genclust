@@ -7,6 +7,8 @@
 
 <!-- badges: end -->
 
+> **Note:** The package will be submitted to CRAN when the accompanying manuscript is accepted.
+
 `genclust` is a package that implements methods to cluster genetic
 variants based on phenotype associations.
 
